@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moonshatter — The Moon Must Die</title>
+<style>
+  :root { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+
+  /* every touch belongs to the camera: no page pinch-zoom, double-tap zoom, pull-to-refresh or tap flash */
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #0d0a16;
+    touch-action: none; overscroll-behavior: none;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+
+  #scene { position: fixed; inset: 0; display: block; }
+
+  /* Soft vignette so the dusk sky reads as atmosphere, not a flat gradient */
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(120% 85% at 50% 42%, rgba(0,0,0,0) 42%, rgba(8,5,16,0.55) 100%);
+  }
+
+  /* the spirit bomb's glare: spiritbomb.js drives its opacity */
+  #glare {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0;
+    mix-blend-mode: screen;
+    background: radial-gradient(130% 100% at 50% 20%, rgb(240,255,228) 0%, rgb(160,255,130) 75%);
+  }
+
+  /* the moon's burst and the fire that follows: blast.js drives its opacity */
+  #blastGlare {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0;
+    mix-blend-mode: screen;
+    background: radial-gradient(130% 100% at 50% 30%, rgb(255,244,224) 0%, rgb(255,150,70) 80%);
+  }
+
+  /* shown for the opening seconds, then main.js fades it out */
+  #title {
+    position: fixed; pointer-events: none;
+    top: calc(18px + env(safe-area-inset-top)); left: calc(18px + env(safe-area-inset-left));
+    color: #e8e3f2; text-shadow: 0 1px 8px rgba(8,5,16,0.8);
+    transition: opacity 1500ms ease;
+  }
+  #title h1 { margin: 0 0 4px; font: 600 19px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.1em; }
+  #title p { margin: 0; color: #c9bfdc; font: 500 13px/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.04em; }
+  #title.gone { opacity: 0; }
+
+  #loading {
+    position: fixed; inset: 0; display: grid; place-content: center;
+    background: #0d0a16; color: #cdc4de;
+    font: 500 13px/1.5 ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    transition: opacity 700ms ease 120ms;
+  }
+  #loading.gone { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+<div id="vignette"></div>
+<div id="glare"></div>
+<div id="blastGlare"></div>
+
+<div id="title">
+  <h1>MOONSHATTER</h1>
+  <p>The Moon Must Die</p>
+</div>
+
+<div id="loading">Carving voxels…</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+/* Three.js only ships as ES modules, and module files will not load from
+   file://.  So this one inline module imports three, hands it to the page,
+   and then loads the scene's classic scripts in order. */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+Object.assign(globalThis, { THREE, OrbitControls, mergeGeometries });
+
+const SCRIPTS = [
+  'js/voxels.js', 'js/island.js', 'js/coral.js', 'js/tower.js', 'js/props.js', 'js/mesh.js',
+  'js/stage.js', 'js/biolume.js', 'js/clouds.js', 'js/boat.js', 'js/fish.js', 'js/shark.js', 'js/lamps.js', 'js/wizard.js', 'js/spiritbomb.js', 'js/neighbours.js', 'js/moon.js', 'js/debris.js', 'js/blast.js', 'js/husk.js', 'js/plumes.js', 'js/daylight.js', 'js/main.js',
+];
+
+for (const src of SCRIPTS) {
+  await new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = resolve;
+    el.onerror = () => reject(new Error('failed to load ' + src));
+    document.body.append(el);
+  });
+}
+</script>
+</body>
+</html>
